@@ -25,7 +25,7 @@
         </div>
       </div>
     </section>
-    <PreviewPane class="preview-pane" :visible="previewVisible" :title="previewTitle" :bbcode="content" />
+    <PreviewPane class="preview-pane" :visible="previewVisible" :title="previewTitle" :html="parsedHtml" />
   </div>
 </template>
 
@@ -33,7 +33,7 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import ToolbarSection from './components/ToolbarSection.vue';
 import PreviewPane from './components/PreviewPane.vue';
-import { simpleTagMap, promptTagMap, toolbarButtons } from './parser/index.js';
+import { bbcodeToHtml, simpleTagMap, promptTagMap, toolbarButtons } from './parser/index.js';
 
 const THEME_STORAGE_KEY = 'editor-theme';
 
@@ -43,6 +43,7 @@ const previewVisible = ref(true);
 const theme = ref('light');
 const textareaRef = ref(null);
 
+const parsedHtml = computed(() => bbcodeToHtml(content.value));
 const previewTitle = computed(() => title.value || 'Предпросмотр');
 const isDark = computed(() => theme.value === 'dark');
 const themeButtonLabel = computed(() => (isDark.value ? 'Светлая тема' : 'Тёмная тема'));

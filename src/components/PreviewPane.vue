@@ -2,19 +2,18 @@
   <div v-show="visible" id="preview-container" class="preview-area">
     <h3 id="preview-title">{{ title || 'Предпросмотр' }}</h3>
     <div id="preview-content" ref="contentRef" @click="handleClick">
-      <div id="preview_div" style=""><BbcodeRenderer :source="bbcode" /></div>
+      <div id="preview_div" style=""><div class="parsed" v-html="html"></div></div>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, watch, nextTick } from 'vue';
-import BbcodeRenderer from './BbcodeRenderer.vue';
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
   title: { type: String, default: '' },
-  bbcode: { type: String, default: '' }
+  html: { type: String, default: '' }
 });
 
 const contentRef = ref(null);
@@ -104,12 +103,12 @@ const refresh = () => {
 };
 
 onMounted(() => {
-  if (props.visible && props.bbcode) {
+  if (props.visible && props.html) {
     postProcess();
   }
 });
 
-watch(() => props.bbcode, () => {
+watch(() => props.html, () => {
   if (props.visible) {
     refresh();
   }
