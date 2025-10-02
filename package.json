@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "gh-pages": "^6.3.0",
+    "jquery": "^3.7.1",
     "vue": "^3.4.0"
   },
   "devDependencies": {
