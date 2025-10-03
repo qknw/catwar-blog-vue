@@ -4,12 +4,18 @@
   "version": "0.0.1",
   "type": "module",
   "private": true,
+  "main": "electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "dev:renderer": "cross-env VITE_BUILD_TARGET=electron vite",
+    "electron:start": "wait-on tcp:5173 && cross-env NODE_ENV=development VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
+    "electron:dev": "concurrently -k \"npm:dev:renderer\" \"npm:electron:start\"",
+    "build:renderer": "cross-env VITE_BUILD_TARGET=electron vite build",
+    "electron:build": "npm run build:renderer && cross-env NODE_ENV=production electron-builder --win"
   },
   "dependencies": {
     "gh-pages": "^6.3.0",
@@ -18,6 +24,31 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.0",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^28.2.3",
+    "electron-builder": "^24.6.4",
+    "wait-on": "^7.0.1",
     "vite": "^5.0.0"
+  },
+  "build": {
+    "appId": "com.catwar.app",
+    "productName": "Catwar",
+    "directories": {
+      "output": "release",
+      "buildResources": "electron"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "!electron/**/*.map",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
   }
 }

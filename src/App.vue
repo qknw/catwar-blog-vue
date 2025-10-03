@@ -1,38 +1,8 @@
-<template>
-  <div class="app-layout">
-    <section class="editor-pane">
-      <div class="editor-container">
-        <ToolbarSection :buttons="toolbarButtons" @command="handleToolbarCommand" />
-        <input type="text" class="input-field" v-model="title" id="blog-title" placeholder="Название блога" />
-        <textarea
-          id="bbcode-input"
-          class="textarea-field"
-          ref="textareaRef"
-          v-model="content"
-          placeholder="Текст"
-        ></textarea>
-        <div class="actions">
-          <button
-            id="theme-toggle"
-            class="action-button"
-            type="button"
-            :aria-pressed="isDark"
-            @click="toggleTheme"
-          >{{ themeButtonLabel }}</button>
-          <div style="flex-grow: 1;"></div>
-          <button id="preview-button" class="action-button" type="button" @click="showPreview">Предпросмотр</button>
-          <button id="save-button" class="action-button" type="button" @click="saveContent">Сохранить</button>
-        </div>
-      </div>
-    </section>
-    <PreviewPane class="preview-pane" :visible="previewVisible" :title="previewTitle" :html="parsedHtml" />
-  </div>
-</template>
-
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import ToolbarSection from './components/ToolbarSection.vue';
 import PreviewPane from './components/PreviewPane.vue';
+import PromptDialog from './components/PromptDialog.vue';
 import { bbcodeToHtml, simpleTagMap, promptTagMap, toolbarButtons } from './parser/index.js';
 
 const THEME_STORAGE_KEY = 'editor-theme';
@@ -42,6 +12,37 @@ const content = ref('');
 const previewVisible = ref(true);
 const theme = ref('light');
 const textareaRef = ref(null);
+
+const promptVisible = ref(false);
+const promptMessage = ref('');
+const promptValue = ref('');
+let promptResolver = null;
+
+const openPrompt = (message, defaultValue = '') => new Promise((resolve) => {
+  promptMessage.value = message;
+  promptValue.value = defaultValue ?? '';
+  promptResolver = resolve;
+  promptVisible.value = true;
+});
+
+const resolvePrompt = (value) => {
+  const resolver = promptResolver;
+  promptResolver = null;
+  promptVisible.value = false;
+  if (typeof resolver === 'function') {
+    resolver(value);
+  }
+  promptMessage.value = '';
+  promptValue.value = '';
+};
+
+const handlePromptConfirm = () => {
+  resolvePrompt(promptValue.value);
+};
+
+const handlePromptCancel = () => {
+  resolvePrompt(null);
+};
 
 const parsedHtml = computed(() => bbcodeToHtml(content.value));
 const previewTitle = computed(() => title.value || 'Предпросмотр');
@@ -101,7 +102,7 @@ const insertTags = (startTag, endTag = '') => {
   }
 };
 
-const handleToolbarCommand = (button) => {
+const handleToolbarCommand = async (button) => {
   const command = button.command;
   if (simpleTagMap[command]) {
     const { start, end } = simpleTagMap[command];
@@ -111,8 +112,8 @@ const handleToolbarCommand = (button) => {
 
   if (promptTagMap[command]) {
     const { prompt: promptText, defaultValue } = promptTagMap[command];
-    const param = window.prompt(promptText, defaultValue);
-    if (param !== null && param.trim() !== '') {
+    const param = await openPrompt(promptText, defaultValue);
+    if (typeof param === 'string' && param.trim() !== '') {
       const trimmed = param.trim();
       const startTag = `[${command}=${trimmed}]`;
       const endTag = `[/${command}]`;
@@ -162,3 +163,42 @@ onMounted(() => {
   }
 });
 </script>
+
+<template>
+  <div class="app-layout">
+    <section class="editor-pane">
+      <div class="editor-container">
+        <ToolbarSection :buttons="toolbarButtons" @command="handleToolbarCommand" />
+        <input type="text" class="input-field" v-model="title" id="blog-title" placeholder="Название блога" />
+        <textarea
+          id="bbcode-input"
+          class="textarea-field"
+          ref="textareaRef"
+          v-model="content"
+          placeholder="Текст"
+        ></textarea>
+        <div class="actions">
+          <button
+            id="theme-toggle"
+            class="action-button"
+            type="button"
+            :aria-pressed="isDark"
+            @click="toggleTheme"
+          >{{ themeButtonLabel }}</button>
+          <div style="flex-grow: 1;"></div>
+          <button id="preview-button" class="action-button" type="button" @click="showPreview">Предпросмотр</button>
+          <button id="save-button" class="action-button" type="button" @click="saveContent">Сохранить</button>
+        </div>
+      </div>
+    </section>
+    <PreviewPane class="preview-pane" :visible="previewVisible" :title="previewTitle" :html="parsedHtml" />
+  </div>
+  <PromptDialog
+    v-model="promptValue"
+    :visible="promptVisible"
+    title="Параметр BBCode"
+    :message="promptMessage"
+    @confirm="handlePromptConfirm"
+    @cancel="handlePromptCancel"
+  />
+</template>
