@@ -163,11 +163,29 @@ body.theme-dark .modal-button.primary {
             background-color: #4a4a4a;
         }
 
-        body.theme-dark .input-field,
-        body.theme-dark .textarea-field {
+        body.theme-dark .input-field {
             background-color: #111111;
             border-color: #444444;
             color: #f0f0f0;
+        }
+
+        body.theme-dark .textarea-wrapper {
+            background-color: #111111;
+            border-color: #444444;
+            color: #f0f0f0;
+        }
+
+        body.theme-dark .textarea-highlight {
+            background-color: inherit;
+        }
+
+        body.theme-dark .bbcode-highlight-unclosed {
+            background-color: rgba(255, 120, 120, 0.35);
+            border-bottom-color: #ff6f8a;
+        }
+
+        body.theme-dark .textarea-warning {
+            color: #ff8a8a;
         }
 
         body.theme-dark .action-button {
@@ -207,8 +225,7 @@ body.theme-dark .modal-button.primary {
         .toolbar button.strike { text-decoration: line-through; }
 
         /* General input and textarea styling */
-        .input-field,
-        .textarea-field {
+        .input-field {
             width: 100%;
             background-color: #1c1c1c;
             border: 1px solid #555;
@@ -220,9 +237,81 @@ body.theme-dark .modal-button.primary {
             font-size: 14px;
         }
 
+        .textarea-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 10px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            background-color: #1c1c1c;
+            color: #cccccc;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
         .textarea-field {
+            width: 100%;
             height: 400px;
             resize: vertical;
+            padding: 10px;
+            box-sizing: border-box;
+            font-size: 14px;
+            font-family: inherit;
+            line-height: 1.5;
+            border: none;
+            background: transparent;
+            color: inherit;
+            position: relative;
+            z-index: 1;
+            outline: none;
+        }
+
+        .textarea-field:focus,
+        .textarea-field:hover,
+        .textarea-field:focus-visible {
+            outline: none;
+            box-shadow: none;
+        }
+
+        .textarea-highlight {
+            position: absolute;
+            inset: 0;
+            padding: 10px;
+            margin: 0;
+            pointer-events: none;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow: hidden;
+            font-size: 14px;
+            font-family: inherit;
+            line-height: 1.5;
+            color: transparent;
+            border-radius: 3px;
+            background-color: inherit;
+            box-sizing: border-box;
+            z-index: 0;
+        }
+
+        .textarea-highlight-content {
+            display: block;
+            width: 100%;
+            min-height: 100%;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            will-change: transform;
+        }
+
+        .bbcode-highlight-unclosed {
+            background-color: rgba(200, 40, 40, 0.35);
+            border-bottom: 1px dashed #b03030;
+            border-radius: 2px;
+            color: transparent;
+        }
+
+        .textarea-warning {
+            margin: 4px 0 10px;
+            font-size: 13px;
+            color: #8b1e1e;
         }
 
         /* Styling for the tags button */
@@ -935,6 +1024,15 @@ textarea:focus {
 
 input:hover, select:hover, textarea:hover {
 	border: 1px solid #FF0;
+}
+
+textarea.textarea-field,
+textarea.textarea-field:hover,
+textarea.textarea-field:focus,
+textarea.textarea-field:focus-visible {
+    border: none !important;
+    background-color: transparent !important;
+    color: inherit;
 }
 
 table {
